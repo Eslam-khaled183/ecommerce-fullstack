@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useCart } from "../../context/CartContext";
-import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext"
+import { useAuth } from "../..//context/AuthContext";
 import api from "../../lib/axios";
 import { CreditCard, Truck } from "lucide-react";
 import Link from "next/link";
-import OrderSuccessPage from "./success/page";
+// تم حذف سطر استيراد success/page لأنه كان يسبب تداخل في المسارات
 
 const checkoutSchema = z.object({
   address: z.string().min(2, "Address must be at least 2 characters long"),
@@ -49,7 +49,7 @@ export default function CheckOutpage() {
         })),
         address: data.address,
         phone: data.phone,
-        totalAmount: totalPrice, // 👈 هنا بتضيفه بكل سهولة لأنه متوفر عندك من الـ CartContext
+        totalAmount: totalPrice,
       };
 
       const response = await api.post(
@@ -71,39 +71,6 @@ export default function CheckOutpage() {
       setError(errorMessage || "An error occurred, please try again.");
     }
   };
-
-  // const onSubmit = async (data: checkoutFormInput) => {
-  //   try{
-  //     setError(null);
-  //     const orderPayload = {
-  //       items: cart.map(item => ({
-  //         productId: item.id,
-  //         quantity: item.quantity,
-  //         price: item.price,
-  //       })),
-  //       address: data.address,
-  //       phone: data.phone,
-  //       totalAmount: totalPrice,
-  //     }
-
-  //     console.log("Sending order payload:", orderPayload); //
-
-  //     await api.post('/orders/checkout', orderPayload)
-  //     router.push('/checkout/success');
-  //     setTimeout(() => {
-  //       clearCart();
-  //     }, 100);
-  //   }catch(err: unknown){
-  //     console.error("Backend error response:", err);
-  //   const errorMessage =
-  //       typeof err === 'object' && err !== null && 'response' in err
-  //         ? (err as { response?: { data?: { message?: string } } }).response?.data?.message
-  //         : 'An error occurred, please try again.';
-
-  //     setError(errorMessage || 'An error occurred, please try again.');
-  //   }
-
-  // }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -181,9 +148,9 @@ export default function CheckOutpage() {
                   Payment Method
                 </h2>
                 <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 text-sm font-medium text-gray-700 flex items-center justify-between">
-                  <span>Cash on Delivery</span>
+                  <span>Stripe Online Payment</span>
                   <span className="text-xs bg-blue-100 text-blue-700 px-2.5 py-1 rounded-full">
-                    Cash
+                    Online
                   </span>
                 </div>
               </div>
