@@ -2,28 +2,31 @@ import { Request, Response } from 'express';
 import { createProductSchema, updateProductSchema } from '../validations/product.schema.js';
 import prisma from '../config/prisma.js';
 
+const formatImages = (req: Request, images: string[]) => {
+  const baseUrl = `${req.protocol}://${req.get('host')}`;
+  return images.map(img => (img.startsWith('http') ? img : `${baseUrl}${img}`));
+};
 
 // admin only
 export const createProduct = async (req: Request, res: Response) => {
   try {
     const validationResult = createProductSchema.safeParse(req.body);
-    if(!validationResult.success){
+    if (!validationResult.success) {
       return res.status(400).json({ message: validationResult.error.message });
     }
 
     const files = req.files as Express.Multer.File[];
     const imagePaths = files ? files.map(file => `/uploads/${file.filename}`) : [];
-    const { title, description, price, stock, images, categoryId } = validationResult.data;
+    const { title, description, price, stock, categoryId } = validationResult.data;
 
     const existingCategory = await prisma.category.findUnique({
-      where: {
-        id: categoryId,
-      },
+      where: { id: categoryId },
     });
 
     if (!existingCategory) {
       return res.status(404).json({ message: 'Category not found' });
     }
+
     const product = await prisma.product.create({
       data: {
         title,
@@ -32,17 +35,22 @@ export const createProduct = async (req: Request, res: Response) => {
         stock,
         images: imagePaths,
         category: {
-          connect: {
-            id: categoryId,
-          },
+          connect: { id: categoryId },
         },
       },
     });
-    return res.status(201).json({ message: 'Product created successfully', data: product });
+
+    
+    const productWithFullImages = {
+      ...product,
+      images: formatImages(req, product.images),
+    };
+
+    return res.status(201).json({ message: 'Product created successfully', data: productWithFullImages });
   } catch (err: any) {
     return res.status(400).json({ message: err.message });
   }
-}
+};
 
 export const updateProduct = async (req: Request, res: Response) => {
   try {
@@ -63,7 +71,6 @@ export const updateProduct = async (req: Request, res: Response) => {
 
     const { title, description, price, stock, categoryId } = validationResult.data;
 
-    // لو تم إرسال categoryId جديد، نتأكد إنه موجود في الداتا بيز
     if (categoryId) {
       const existingCategory = await prisma.category.findUnique({
         where: { id: categoryId },
@@ -73,15 +80,13 @@ export const updateProduct = async (req: Request, res: Response) => {
       }
     }
 
-    // معالجة الصور الجديدة لو تم رفعها، وإلا نبقي على الصور القديمة
     const files = req.files as Express.Multer.File[];
-    let imagePaths = existingProduct.images; // الصور القديمة افتراضياً
+    let imagePaths = existingProduct.images;
     
     if (files && files.length > 0) {
       imagePaths = files.map(file => `/uploads/${file.filename}`);
     }
 
-    // تنفيذ التحديث في قاعدة البيانات
     const updatedProduct = await prisma.product.update({
       where: { id: id as string },
       data: {
@@ -103,9 +108,14 @@ export const updateProduct = async (req: Request, res: Response) => {
       },
     });
 
+    const productWithFullImages = {
+      ...updatedProduct,
+      images: formatImages(req, updatedProduct.images),
+    };
+
     return res.status(200).json({
       message: 'Product updated successfully',
-      data: updatedProduct,
+      data: productWithFullImages,
     });
 
   } catch (err: any) {
@@ -117,13 +127,12 @@ export const deleteProduct = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
 
-    // التأكد من وجود المنتج قبل الحذف
-    const existingProduct = await prisma.product.findUnique({ where: { id : id as string} });
+    const existingProduct = await prisma.product.findUnique({ where: { id: id as string } });
     if (!existingProduct) {
       return res.status(404).json({ message: 'Product not found' });
     }
 
-    await prisma.product.delete({ where: { id : id as string} });
+    await prisma.product.delete({ where: { id: id as string } });
 
     return res.status(200).json({ message: 'Product deleted successfully' });
   } catch (err: any) {
@@ -141,14 +150,14 @@ export const getAllProducts = async (req: Request, res: Response) => {
     const skip = (page - 1) * limit;
 
     const whereClause: any = {};
-    if(categoryId){
+    if (categoryId) {
       whereClause.categoryId = categoryId;
     }
-    if(search){
+    if (search) {
       whereClause.OR = [
-        {title:{contains : search, mode: 'insensitive'}},
-        {description:{contains : search, mode: 'insensitive'}},
-      ]
+        { title: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
+      ];
     }
 
     const [products, totalProducts] = await Promise.all([
@@ -158,52 +167,63 @@ export const getAllProducts = async (req: Request, res: Response) => {
         where: whereClause,
         include: {
           category: {
-            select: {id: true, name: true, slug: true},
-          }
+            select: { id: true, name: true, slug: true },
+          },
         },
-        orderBy : {createdAt : "desc"}
+        orderBy: { createdAt: 'desc' },
       }),
       prisma.product.count({
         where: whereClause,
       }),
-    ])
+    ]);
+
+    
+    const formattedProducts = products.map(product => ({
+      ...product,
+      images: formatImages(req, product.images),
+    }));
 
     return res.status(200).json({
       message: 'Products fetched successfully',
-      meta:{
+      meta: {
         totalProducts,
         currentPage: page,
         totalPages: Math.ceil(totalProducts / limit),
-        limit
+        limit,
       },
-      data: products
-    })
+      data: formattedProducts,
+    });
   } catch (err: any) {
     return res.status(400).json({ message: err.message });
   }
-}
+};
 
 export const getProductById = async (req: Request, res: Response) => {
   try {
-    const { id }  = req.params
+    const { id } = req.params;
     const product = await prisma.product.findUnique({
-      where: {
-        id: id as string,
-      },
+      where: { id: id as string },
       include: {
         category: {
-          select: {id: true, name: true, slug: true},
-        }
+          select: { id: true, name: true, slug: true },
+        },
       },
     });
+
     if (!product) {
       return res.status(404).json({ message: 'Product not found' });
     }
+
+    const productWithFullImages = {
+      ...product,
+      images: formatImages(req, product.images),
+    };
+
     return res.status(200).json({
       message: 'Product fetched successfully',
-      data: product
-    })
+      data: productWithFullImages,
+    });
   } catch (err: any) {
     return res.status(400).json({ message: err.message });
   }
-}
+};
