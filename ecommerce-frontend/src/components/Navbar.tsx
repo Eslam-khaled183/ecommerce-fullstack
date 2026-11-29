@@ -70,10 +70,12 @@ export default function Navbar() {
           {/* User Auth Menu */}
           {user ? (
             <div className="flex items-center gap-4">
-              <span className="flex items-center gap-1 text-sm font-medium text-gray-700 bg-gray-100 px-3 py-1.5 rounded-full">
+              <Link href="/profile">
+                <span className="flex items-center gap-1 text-sm font-medium text-gray-700 bg-gray-100 px-3 py-1.5 rounded-full">
                 <UserIcon className="h-4 w-4 text-gray-600" />
                 {user.email.split("@")[0]}
               </span>
+              </Link>
               <button
                 onClick={logout}
                 className="flex items-center gap-1 text-sm text-red-600 hover:text-red-700 font-medium transition-colors"
