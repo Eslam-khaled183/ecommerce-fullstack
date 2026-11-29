@@ -14,7 +14,7 @@ app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
 }));
 app.use(cors({
-  origin: ['http://localhost:3000', 'https://ecommerce-fullstack-mz090ywle-a-e4.vercel.app'], 
+  origin: ['http://localhost:3000', 'https://ecommerce-fullstack-one-sage.vercel.app'], 
   credentials: true
 }));
 
