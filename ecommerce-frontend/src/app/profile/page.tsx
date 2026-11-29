@@ -16,7 +16,7 @@ export default function ProfilePage() {
     const fetchProfile = async () => {
       try {
         setLoading(true);
-        const res = await api.get('/users/me'); // أو الروت اللي عملناه /users/me
+        const res = await api.get('/auth/me'); // أو الروت اللي عملناه /users/me
         setName(res.data.data.name || '');
         setEmail(res.data.data.email || '');
       } catch (err) {
@@ -39,7 +39,7 @@ export default function ProfilePage() {
       setSaving(true);
       setMessage(null);
       
-      const res = await api.put('/users/profile', { name, email });
+      const res = await api.put('/auth/profile', { name, email });
       
       setMessage({ type: 'success', text: res.data.message || 'Profile updated successfully!' });
     } catch (err) {
