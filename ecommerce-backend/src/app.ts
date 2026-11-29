@@ -20,10 +20,10 @@ const corsOptions = {
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 };
 
-// 1. تفعيل CORS كأول خطوة (وهو بيتولى الـ OPTIONS أوتوماتيك)
+//1.cors configuration
 app.use(cors(corsOptions));
 
-// 2. إعدادات Helmet بعد الـ CORS
+// 2. Helmet configuration
 app.use(helmet({
   crossOriginResourcePolicy: { policy: "cross-origin" },
 }));
