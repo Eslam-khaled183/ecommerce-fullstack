@@ -1,11 +1,12 @@
-"use client"
+"use client";
 
-import { Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
-import Link from 'next/link';
-import { useCart } from '../../context/CartContext';
+import { Trash2, ShoppingBag, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { useCart } from "../../context/CartContext";
 
 export default function CartPage() {
-  const { cart, removeFromCart, updateQuantity, totalPrice, clearCart } = useCart();
+  const { cart, removeFromCart, updateQuantity, totalPrice, clearCart } =
+    useCart();
 
   if (cart.length === 0) {
     return (
@@ -25,10 +26,12 @@ export default function CartPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <h1 className='text-3xl font-bold text-gray-900 mb-8'> Shopping Cart </h1>
+      <h1 className="text-3xl font-bold text-gray-900 mb-8"> Shopping Cart </h1>
 
-      <div className='grid grid-cols-1 lg:grid-cols-3 gap-8'>
-        <div className='lg:col-span-2 space-y-4'> {/* Cart Items */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2 space-y-4">
+          {" "}
+          {/* Cart Items */}
           {cart.map((item) => {
             // معالجة أمان الصورة سواء كانت Array أو String مفرد
             let imagePath = "";
@@ -41,7 +44,7 @@ export default function CartPage() {
             return (
               <div
                 key={item.id}
-                className='bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between gap-4'
+                className="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm flex items-center justify-between gap-4"
               >
                 {/* Product Image */}
                 <div className="w-20 h-20 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0 flex items-center justify-center text-gray-400">
@@ -50,7 +53,7 @@ export default function CartPage() {
                       src={
                         imagePath.startsWith("http")
                           ? imagePath
-                          : `http://localhost:5000${imagePath}`
+                          : `https://fabulous-perfection-production-75df2af6.up.railway.app${imagePath}`
                       }
                       alt={item.title}
                       className="w-full h-full object-cover"
@@ -62,7 +65,9 @@ export default function CartPage() {
 
                 {/* Product Details */}
                 <div className="flex-1">
-                  <h2 className="font-semibold text-gray-900 mb-1">{item.title}</h2>
+                  <h2 className="font-semibold text-gray-900 mb-1">
+                    {item.title}
+                  </h2>
                   <span className="text-blue-600 font-bold">${item.price}</span>
                 </div>
 
@@ -74,7 +79,9 @@ export default function CartPage() {
                   >
                     -
                   </button>
-                  <span className="px-3 py-1 text-center font-medium min-w-[2.5rem]">{item.quantity}</span>
+                  <span className="px-3 py-1 text-center font-medium min-w-[2.5rem]">
+                    {item.quantity}
+                  </span>
                   <button
                     onClick={() => updateQuantity(item.id, item.quantity + 1)}
                     className="px-2.5 py-1 bg-gray-50 hover:bg-gray-100 text-gray-700 font-bold"
@@ -94,7 +101,6 @@ export default function CartPage() {
               </div>
             );
           })}
-
           <button
             onClick={clearCart}
             className="text-sm text-red-600 hover:text-red-700 font-medium transition-colors pt-2"
@@ -105,8 +111,10 @@ export default function CartPage() {
 
         {/** Cart Summary */}
         <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm h-fit">
-          <h2 className="text-lg font-bold text-gray-900 mb-4 pb-3 border-b border-gray-100">Cart Summary</h2>
-          
+          <h2 className="text-lg font-bold text-gray-900 mb-4 pb-3 border-b border-gray-100">
+            Cart Summary
+          </h2>
+
           <div className="space-y-3 mb-6">
             <div className="flex justify-between text-gray-600">
               <span>total</span>
@@ -130,7 +138,6 @@ export default function CartPage() {
             <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-
       </div>
     </div>
   );

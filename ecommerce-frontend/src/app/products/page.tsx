@@ -79,9 +79,11 @@ export default function ProductsPage() {
                 {product.images && product.images.length > 0 ? (
                   <img
                     src={
-                      product.images[0].startsWith("http")
-                        ? product.images[0] // لو الرابط خارجي كامل
-                        : `http://localhost:5000${product.images[0]}` // لو الرابط محلي مخزن عبر Multer
+                      product.images && product.images.length > 0
+                        ? product.images[0].startsWith("http")
+                          ? product.images[0]
+                          : `https://fabulous-perfection-production-75df2af6.up.railway.app${product.images[0]}`
+                        : "/placeholder.png"
                     }
                     alt={product.title}
                     className="w-full h-full object-cover"
