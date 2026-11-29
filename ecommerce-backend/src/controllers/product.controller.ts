@@ -2,9 +2,20 @@ import { Request, Response } from 'express';
 import { createProductSchema, updateProductSchema } from '../validations/product.schema.js';
 import prisma from '../config/prisma.js';
 
+// دالة مساعدة لدمج الدومين مع مسارات الصور مع ضمان استخدام https
 const formatImages = (req: Request, images: string[]) => {
-  const baseUrl = `${req.protocol}://${req.get('host')}`;
-  return images.map(img => (img.startsWith('http') ? img : `${baseUrl}${img}`));
+  // لو السيرفر شغال محلي خليه http، لو شغال برودكشن (عبر بروسي أو ريلواي) خليه https
+  const isLocal = req.get('host')?.includes('localhost');
+  const protocol = isLocal ? 'http' : 'https';
+  
+  const baseUrl = `${protocol}://${req.get('host')}`;
+  
+  return images.map(img => {
+    if (img.startsWith('http')) {
+      return img.replace('http://', 'https://');
+    }
+    return `${baseUrl}${img}`;
+  });
 };
 
 // admin only
