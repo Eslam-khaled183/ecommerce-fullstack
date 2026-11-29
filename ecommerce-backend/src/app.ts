@@ -20,9 +20,8 @@ const corsOptions = {
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 };
 
-// 1. تفعيل CORS و Preflight كأول خطوة نهائياً
+// 1. تفعيل CORS كأول خطوة (وهو بيتولى الـ OPTIONS أوتوماتيك)
 app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
 
 // 2. إعدادات Helmet بعد الـ CORS
 app.use(helmet({
