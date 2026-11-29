@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { loginSchema, registerSchema } from "../validations/auth.validation.js";
 import { loginUser, registerUser } from "../services/auth.service.js";
 import { AuthRequest } from "../middlewares/auth.middleware.js";
+import prisma from "../config/prisma.js";
 
 export const register = async (req: Request, res: Response) => {
   try{
@@ -31,5 +32,32 @@ export const getMe = async (req: AuthRequest, res: Response) => {
   }
   catch(err: any){
     return res.status(400).json({message: err.message || "User Profile Fetched Failed!"})
+  }
+}
+
+export const updateProfile = async (req: AuthRequest, res: Response) => {
+  try{
+    const userId = req.user?.userId;
+    const {name, email} = req.body;
+
+    const updateUser = await  prisma.user.update({
+      where:{id : userId},
+      data:{
+        ...(name && {name}),
+        ...(email && {email})
+      },
+      select:{
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        createdAt: true
+      }
+    })
+
+    return res.status(200).json({message :"User Profile Updated Success!", data: updateUser});
+  }
+  catch(err: any){
+    return res.status(400).json({message: err.message || "User Profile Updated Failed!"})
   }
 }
