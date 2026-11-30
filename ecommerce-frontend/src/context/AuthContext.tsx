@@ -24,6 +24,7 @@ interface AuthContextType {
   token: string | null;
   login: (token: string, user: User) => void;
   logout: () => void;
+  updateUser:(updatedUser: Partial<User> ) => void
 }
 
 const AuthContext = createContext<AuthContextType>({} as AuthContextType);
@@ -60,8 +61,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     localStorage.clear();
     window.location.href = "/";
   }
+
+  const updateUser = (updatedUser: Partial<User>) => {
+    if(user){
+      const newUserData = {...user, ...updatedUser};
+      setUser(newUserData);
+      localStorage.setItem("user", JSON.stringify(newUserData));
+    }
+  };
   return (
-    <AuthContext.Provider value={{ user, token, login, logout }}>
+    <AuthContext.Provider value={{ user, token, login, logout, updateUser }}>
       {children}
     </AuthContext.Provider>
   );
