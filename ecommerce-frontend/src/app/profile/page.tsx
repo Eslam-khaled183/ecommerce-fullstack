@@ -20,8 +20,8 @@ export default function ProfilePage() {
         setName(res.data.data.name || '');
         setEmail(res.data.data.email || '');
       } catch (err) {
+        console.error("❌ Full Error Object:", err); // <<< ودای اطبع الـ Error كامل عشان نشوف الـ Response URL الحقيقي
         if (err instanceof Error) {
-          console.error(err.message);
           setMessage({ type: 'error', text: err.message || 'Failed to fetch profile' });
         }
       } finally {
