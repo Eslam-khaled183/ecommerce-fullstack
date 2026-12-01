@@ -63,6 +63,8 @@ export default function AdminPage() {
   const [isEditProductModalOpen, setIsEditProductModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
 
+  
+
   const {
     register,
     handleSubmit,
@@ -271,6 +273,14 @@ export default function AdminPage() {
         </div>
 
         <div className="flex items-center gap-4">
+
+          <button
+            onClick={() => router.push('/admin/orders')}
+            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2.5 rounded-xl hover:bg-blue-700 shadow-sm transition-colors"
+          >
+            Show All Orders
+          </button>
+
           <button
             onClick={() => setIsCategoryModalOpen(true)}
             className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2.5 rounded-xl hover:bg-blue-700 shadow-sm transition-colors"
