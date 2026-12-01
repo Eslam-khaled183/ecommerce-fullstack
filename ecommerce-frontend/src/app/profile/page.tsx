@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import api from "../../lib/axios";
 import { useAuth } from "../../context/AuthContext";
-import { User, Mail, Save, Loader2, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { User, Mail, Save, Loader2, CheckCircle2, ShoppingBag } from "lucide-react";
 
 export default function ProfilePage() {
   const { user, updateUser } = useAuth(); 
@@ -55,18 +56,30 @@ export default function ProfilePage() {
   return (
     <div className="max-w-3xl mx-auto px-4 py-12">
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8">
-        <div className="flex items-center gap-4 mb-8 pb-6 border-b border-gray-100">
-          <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl font-bold">
-            {name ? name.charAt(0).toUpperCase() : "U"}
+        {/* Profile Header & My Orders Button */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-6 border-b border-gray-100">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl font-bold shrink-0">
+              {name ? name.charAt(0).toUpperCase() : "U"}
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-gray-900">
+                Account Profile
+              </h1>
+              <p className="text-sm text-gray-500">
+                Manage your personal information and account details
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">
-              Account Profile
-            </h1>
-            <p className="text-sm text-gray-500">
-              Manage your personal information and account details
-            </p>
-          </div>
+
+          {/* زر الانتقال إلى صفحة الأوردرات */}
+          <Link
+            href="/my-orders"
+            className="flex items-center justify-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium px-4 py-2.5 rounded-xl transition-colors border border-blue-100 text-sm shrink-0"
+          >
+            <ShoppingBag className="h-4 w-4" />
+            My Orders
+          </Link>
         </div>
 
         {message && (
