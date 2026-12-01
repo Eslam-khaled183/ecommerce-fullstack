@@ -74,7 +74,7 @@ export default function ProfilePage() {
 
           {/* زر الانتقال إلى صفحة الأوردرات */}
           <Link
-            href="/my-orders"
+            href="/profile/myOrder"
             className="flex items-center justify-center gap-2 bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium px-4 py-2.5 rounded-xl transition-colors border border-blue-100 text-sm shrink-0"
           >
             <ShoppingBag className="h-4 w-4" />
