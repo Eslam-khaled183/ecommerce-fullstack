@@ -22,7 +22,7 @@ export default function AdminUsersPage() {
     try {
       setLoading(true);
       setError(null);
-      const response = await api.get("/users"); 
+      const response = await api.get("/auth/users"); 
       setUsers(response.data.data || response.data || []);
     } catch (err) {
       if (err instanceof Error) {
