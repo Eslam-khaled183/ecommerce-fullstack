@@ -91,7 +91,6 @@ export default function AdminUsersPage() {
           <p className="text-gray-500 text-sm">Loading users...</p>
         </div>
       ) : users.length === 0 ? (
-        /* Empty State */
         <div className="text-center py-16 bg-white rounded-2xl border border-gray-100 shadow-sm">
           <Users className="h-12 w-12 text-gray-300 mx-auto mb-3" />
           <h3 className="text-lg font-medium text-gray-900">No users found</h3>
