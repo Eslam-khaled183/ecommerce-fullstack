@@ -48,7 +48,7 @@ export default function AdminUsersPage() {
     try {
       setDeletingId(userId);
       setError(null);
-      await api.delete(`/users/${userId}`);
+      await api.delete(`/auth/users/${userId}`);
       
       setUsers((prevUsers) => prevUsers.filter((user) => user.id !== userId));
     } catch (err) {
