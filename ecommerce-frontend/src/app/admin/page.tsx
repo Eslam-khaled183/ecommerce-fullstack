@@ -275,6 +275,12 @@ export default function AdminPage() {
         <div className="flex items-center gap-4">
 
           <button
+            onClick={() => router.push('/admin/users')}
+            className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2.5 rounded-xl hover:bg-blue-700 shadow-sm transition-colors"
+          >
+            Get All Users
+          </button>
+          <button
             onClick={() => router.push('/admin/orders')}
             className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2.5 rounded-xl hover:bg-blue-700 shadow-sm transition-colors"
           >
